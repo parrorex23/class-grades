@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anki Grade Portal</title>
+    <style>
+        :root { --primary: #3498db; --success: #27ae60; --danger: #e74c3c; --bg: #f4f7f6; }
+        body { font-family: 'Segoe UI', sans-serif; background-color: var(--bg); display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        
+        .anki-card { background: white; width: 380px; padding: 30px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); text-align: center; transition: all 0.3s ease; }
+        input { width: 85%; padding: 12px; border: 2px solid #ddd; border-radius: 8px; margin-bottom: 15px; font-size: 1rem; outline: none; }
+        input:focus { border-color: var(--primary); }
+        
+        .btn { background: var(--primary); color: white; border: none; padding: 12px; border-radius: 8px; cursor: pointer; font-weight: bold; width: 92%; font-size: 1rem; }
+        .btn-secondary { background: #95a5a6; margin-top: 15px; font-size: 0.8rem; width: auto; padding: 8px 20px; }
+
+        #result-area { display: none; margin-top: 20px; border-top: 2px solid #eee; padding-top: 20px; text-align: left; }
+        
+        /* Average Badge */
+        .avg-container { text-align: center; margin-bottom: 20px; background: #f8f9fa; padding: 15px; border-radius: 10px; }
+        .avg-value { font-size: 2rem; font-weight: bold; color: var(--text); display: block; }
+        .avg-label { font-size: 0.7rem; text-transform: uppercase; color: #7f8c8d; }
+
+        .quiz-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #f1f1f1; font-size: 0.95rem; }
+        .pass { color: var(--success); font-weight: bold; }
+        .fail { color: var(--danger); font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="anki-card" id="mainCard">
+    <div id="input-view">
+        <h2 style="margin-top:0">Check Status</h2>
+        <input type="text" id="studentID" placeholder="Enter ID Number">
+        <button class="btn" onclick="revealGrades()">Show My Grades</button>
+    </div>
+
+    <div id="result-area">
+        <div class="avg-container">
+            <span class="avg-label">Current Average</span>
+            <span class="avg-value" id="displayAverage">0%</span>
+            <span id="studentName" style="font-weight: 600; color: #34495e;"></span>
+        </div>
+        
+        <div id="quizList"></div>
+        
+        <div style="text-align: center;">
+            <button class="btn btn-secondary" onclick="resetView()">← Back</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const studentDatabase = {
+        "2024-001": {
+            name: "John Doe",
+            quizzes: [85, 90, 45, 78] // Input just the numbers here
+        },
+        "2024-002": {
+            name: "Jane Smith",
+            quizzes: [95, 100, 92, 88]
+        }
+    };
+
+    function revealGrades() {
+        const id = document.getElementById('studentID').value.trim();
+        const student = studentDatabase[id];
+        
+        if (student) {
+            const quizList = document.getElementById('quizList');
+            quizList.innerHTML = "";
+            
+            let total = 0;
+            
+            student.quizzes.forEach((score, index) => {
+                total += score;
+                const statusClass = score >= 75 ? 'pass' : 'fail';
+                
+                const row = document.createElement('div');
+                row.className = 'quiz-row';
+                row.innerHTML = `
+                    <span>Quiz ${index + 1}</span>
+                    <span class="${statusClass}">${score}%</span>
+                `;
+                quizList.appendChild(row);
+            });
+
+            // Calculate & Display Average
+            const avg = (total / student.quizzes.length).toFixed(1);
+            document.getElementById('displayAverage').innerText = avg + "%";
+            document.getElementById('studentName').innerText = student.name;
+            
+            // UI Toggle
+            document.getElementById('input-view').style.display = 'none';
+            document.getElementById('result-area').style.display = 'block';
+        } else {
+            alert("ID not found.");
+        }
+    }
+
+    function resetView() {
+        document.getElementById('input-view').style.display = 'block';
+        document.getElementById('result-area').style.display = 'none';
+        document.getElementById('studentID').value = "";
+    }
+</script>
+
+</body>
+</html>
